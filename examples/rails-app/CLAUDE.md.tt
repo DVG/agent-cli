@@ -1,0 +1,45 @@
+# Agent Worktree - Docker Development
+
+This is an ephemeral agent worktree for the Rails application.
+All commands run inside Docker containers via `bin/run`.
+
+Agent name: `<%= name %>`
+
+## Commands
+
+```bash
+# Run specs
+bin/run rspec
+bin/run rspec spec/path/to/spec.rb
+
+# Rails console
+bin/run console
+
+# Run Rails commands (e.g., migrations)
+bin/run rails db:migrate
+
+# Rubocop with auto-correct
+bin/run rubocop -a app lib
+
+# Bundle install (after Gemfile changes)
+bin/run agent run <%= name %> -- bundle install
+
+# Rebuild containers (after Gemfile or Dockerfile changes)
+bin/run build
+```
+
+## Stack Management
+
+```bash
+bin/run up                          # Start containers
+bin/run down                        # Stop containers
+bin/run agent destroy <%= name %>       # Tear down everything
+```
+
+## Notes
+
+- Run all Ruby/Rails commands through `bin/run` -- never directly on the host
+- For commands without a `bin/run` shortcut, use `bin/run agent run <%= name %> -- COMMAND`
+- Database (PostgreSQL), Redis, and Sidekiq each run in their own containers
+- Use `docker compose ps` to check container status
+- Use `docker compose logs -f <service>` to tail logs

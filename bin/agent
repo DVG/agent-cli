@@ -1,0 +1,19 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require 'bundler/inline'
+
+gemfile do
+  source 'https://rubygems.org'
+  gem 'thor'
+  gem 'colorize'
+end
+
+# Resolve through any symlink (e.g. ~/.local/bin/agent -> this file) so that
+# lib/ and templates/ are found at the real checkout regardless of symlink location.
+real = File.realpath(__FILE__)
+$LOAD_PATH.unshift(File.expand_path('../../lib', real))
+
+require 'agent_cli'
+
+AgentCli::CLI.start(ARGV)

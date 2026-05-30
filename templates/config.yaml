@@ -1,0 +1,65 @@
+# agent-cli configuration.
+#
+# Global default base for all worktrees. A project's worktree_root extends this:
+#   - a relative value is joined onto this root  (rails-app-agents -> <root>/rails-app-agents)
+#   - an absolute or ~-prefixed value is used as-is
+# Each agent worktree lives at <resolved worktree_root>/<agent-name>.
+#
+# The two projects below are illustrative archetypes — a database-backed Rails
+# service and a single-service Node frontend. Edit them to match your repos, or
+# add your own with `agent onboard`.
+worktree_root: ~/code/worktrees
+
+projects:
+  rails-app:
+    repo_path: ~/code/rails-app
+    worktree_root: rails-app-agents
+    branch_prefix: "agent/"
+    base: main
+    image_prefix: rails_app_agent_    # image = "#{image_prefix}#{name.tr('-','_')}"
+    service: app                      # primary service for `agent run`
+    env_files:                        # copied from repo -> worktree at create
+      - .env
+      - .env.test
+    compose_env_file: null            # --env-file passed to every docker compose call
+    variables:                        # each becomes a `--<name>` option on create/mount
+      rails_port:
+        type: numeric
+        container_port: 3000
+      sidecar_port:
+        type: numeric
+    wait_for:                         # readiness gate before tasks run (null to skip)
+      service: postgres
+      command: [pg_isready]
+      retries: 30
+      interval: 2
+    tasks:                            # named tasks; each value is a list of docker compose arg lists
+      setup_db:
+        - [run, --rm, app, bin/rails, "db:create", "db:schema:load"]
+      seed:
+        - [run, --rm, app, bin/rails, "db:seed"]
+    post_create:                      # tasks to run after the stack is up; skip any with --skip-<name>
+      - setup_db
+      - seed
+
+  node-client:
+    repo_path: ~/code/node-client
+    worktree_root: node-client-agents
+    branch_prefix: "agent/"
+    base: main
+    image_prefix: node_client_agent_
+    service: node-client
+    env_files:
+      - .env.local
+    compose_env_file: .env.local
+    variables:
+      client_port:
+        type: numeric
+        container_port: 3001
+      api_port:
+        type: numeric
+      sidecar_port:
+        type: numeric
+    wait_for: null
+    tasks: {}
+    post_create: []

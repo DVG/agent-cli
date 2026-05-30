@@ -1,0 +1,43 @@
+# Agent Worktree - Docker Development
+
+This is an ephemeral agent worktree for the Next.js frontend.
+All commands run inside Docker containers via `bin/run`.
+
+Agent name: `<%= name %>`
+
+## Commands
+
+```bash
+# Run tests
+bin/run test
+bin/run test path/to/test.tsx
+
+# Lint
+bin/run lint
+bin/run eslint-only
+
+# TypeScript type check
+bin/run ts
+
+# Run arbitrary yarn commands
+bin/run yarn <command>
+
+# Run arbitrary commands in the container
+bin/run agent run <command>
+```
+
+## Stack Management
+
+```bash
+bin/run agent start <%= name %>       # Start containers
+bin/run agent stop <%= name %>        # Stop containers
+bin/run agent destroy <%= name %>     # Tear down everything
+```
+
+## Notes
+
+- Run all commands through `bin/run` -- never directly on the host
+- For commands without a `bin/run` shortcut, use `bin/run agent run COMMAND`
+- This is a single-service stack (no database) -- just the Next.js dev server
+- Use `docker compose ps` to check container status
+- Use `docker compose logs -f node-client` to tail logs
